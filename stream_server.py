@@ -168,7 +168,7 @@ class IcyWriter:
 
 
 class RadioHandler(BaseHTTPRequestHandler):
-    protocol_version = "HTTP/1.1"
+    protocol_version = "HTTP/1.0"
     server_version = "KNYE-Radio/1.0"
 
     # Injected by main()
@@ -307,18 +307,20 @@ class RadioHandler(BaseHTTPRequestHandler):
         cfg = CHANNEL_DEFS[ch_id]
         want_icy = self.headers.get("Icy-MetaData", "0").strip() == "1"
         host = self.headers.get("Host", "localhost:8000")
+        scheme = self.headers.get("X-Forwarded-Proto", "http")
 
         self.send_response(200)
         self.send_header("Content-Type", "audio/mpeg")
         self.send_header("icy-name", cfg["name"])
         self.send_header("icy-genre", cfg["genre"])
-        self.send_header("icy-url", f"http://{host}/")
+        self.send_header("icy-url", f"{scheme}://{host}/")
         self.send_header("icy-pub", "0")
         self.send_header("icy-br", str(self.bitrate_kbps))
         if want_icy:
             self.send_header("icy-metaint", str(ICY_METAINT))
         self.send_header("Cache-Control", "no-cache, no-store, must-revalidate")
         self.send_header("Pragma", "no-cache")
+        self.send_header("X-Accel-Buffering", "no")
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Connection", "close")
         self.end_headers()
@@ -444,11 +446,13 @@ class RadioHandler(BaseHTTPRequestHandler):
 
 
 def main():
+    default_port = int(os.environ.get("PORT", "8000"))
+    default_transcode = os.environ.get("TRANSCODE", "0").lower() in ("1", "true", "yes")
     parser = argparse.ArgumentParser(description="KNYE 640 AM Icecast-compatible streaming radio server")
     parser.add_argument("--host", default="0.0.0.0", help="Bind host (default: 0.0.0.0)")
-    parser.add_argument("--port", type=int, default=8000, help="Bind port (default: 8000)")
-    parser.add_argument("--transcode", action="store_true", help="Re-encode via ffmpeg for seamless constant-bitrate transitions")
-    parser.add_argument("--bitrate", type=int, default=64, help="Bitrate in kbps when using --transcode (default: 64)")
+    parser.add_argument("--port", type=int, default=default_port, help="Bind port (default: $PORT or 8000)")
+    parser.add_argument("--transcode", action="store_true", default=default_transcode, help="Re-encode via ffmpeg for seamless constant-bitrate transitions")
+    parser.add_argument("--bitrate", type=int, default=int(os.environ.get("BITRATE", "64")), help="Bitrate in kbps when using --transcode (default: 64)")
     args = parser.parse_args()
 
     catalog_path = os.path.join(APP_DIR, "catalog.json")

@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: knye-640-radio
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: TRANSCODE
+        value: "0"
