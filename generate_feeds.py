@@ -135,6 +135,16 @@ Version=2
         f.write(pls)
 
 
+def write_direct_m3u(shows, filename):
+    lines = ["#EXTM3U"]
+    for s in sorted(shows, key=lambda x: (x["date"], x["id"]), reverse=True):
+        dur = int(s.get("duration") or -1)
+        lines.append(f"#EXTINF:{dur},Art Bell - {s['date']} - {s['title']}")
+        lines.append(s["url"])
+    with open(os.path.join(OUT_DIR, filename), "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+
+
 def main():
     base_url = sys.argv[1] if len(sys.argv) > 1 else None
     with open(os.path.join(OUT_DIR, "catalog.json"), "r", encoding="utf-8") as f:
@@ -166,12 +176,15 @@ def main():
         base_url,
     )
     build_playlists(base_url or "http://YOUR-HOST:8000")
+    write_direct_m3u(shows, "playlist-all.m3u")
+    write_direct_m3u(ol, "playlist-open-lines.m3u")
+    write_direct_m3u(g2g, "playlist-ghost-to-ghost.m3u")
 
     print(
         f"Generated feed.xml ({len(shows)} episodes), "
         f"feed-open-lines.xml ({len(ol)}), "
         f"feed-ghost-to-ghost.xml ({len(g2g)}), "
-        f"knye-640.m3u, and knye-640.pls."
+        f"and direct archive.org M3U playlists."
     )
 
 

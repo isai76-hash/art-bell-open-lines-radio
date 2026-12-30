@@ -4,20 +4,20 @@
      xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>KNYE 640 AM — Art Bell Open Lines &amp; Ghost to Ghost</title>
-    <link>https://isai76-hash.github.io/art-bell-open-lines-radio/feed.xml</link>
+    <link>https://raw.githubusercontent.com/isai76-hash/art-bell-open-lines-radio/main/feed.xml</link>
     <description>Strictly Art Bell Open Lines and Ghost to Ghost AM broadcasts streamed directly from archive.org.</description>
     <language>en-us</language>
-    <lastBuildDate>Wed, 30 Dec 2026 17:53:26 +0000</lastBuildDate>
+    <lastBuildDate>Wed, 30 Dec 2026 18:07:26 +0000</lastBuildDate>
     <itunes:author>Art Bell (Archived on archive.org)</itunes:author>
     <itunes:summary>Strictly Art Bell Open Lines and Ghost to Ghost AM broadcasts streamed directly from archive.org.</itunes:summary>
     <itunes:explicit>no</itunes:explicit>
     <itunes:category text="Leisure" />
-    <atom:link href="https://isai76-hash.github.io/art-bell-open-lines-radio/feed.xml" rel="self" type="application/rss+xml" />
-    <itunes:image href="https://isai76-hash.github.io/art-bell-open-lines-radio/assets/cover.jpg" />
+    <atom:link href="https://raw.githubusercontent.com/isai76-hash/art-bell-open-lines-radio/main/feed.xml" rel="self" type="application/rss+xml" />
+    <itunes:image href="https://raw.githubusercontent.com/isai76-hash/art-bell-open-lines-radio/main/assets/cover.jpg" />
     <image>
-      <url>https://isai76-hash.github.io/art-bell-open-lines-radio/assets/cover.jpg</url>
+      <url>https://raw.githubusercontent.com/isai76-hash/art-bell-open-lines-radio/main/assets/cover.jpg</url>
       <title>KNYE 640 AM — Art Bell Open Lines &amp; Ghost to Ghost</title>
-      <link>https://isai76-hash.github.io/art-bell-open-lines-radio/feed.xml</link>
+      <link>https://raw.githubusercontent.com/isai76-hash/art-bell-open-lines-radio/main/feed.xml</link>
     </image>
     <item>
       <title>2016-03-11 — Open Lines Art's Final Show</title>
