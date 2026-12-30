@@ -1,0 +1,7 @@
+services:
+  knye-radio:
+    build: .
+    container_name: knye-640-radio
+    restart: unless-stopped
+    ports:
+      - "8000:8000"

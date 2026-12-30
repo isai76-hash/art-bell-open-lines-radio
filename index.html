@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KNYE 640 AM — Art Bell Open Lines &amp; Ghost to Ghost Radio</title>
+  <meta name="description" content="Continuous 24/7 streaming radio station playing strictly Art Bell Open Lines and Ghost to Ghost AM broadcasts pulled directly from archive.org." />
+  <meta name="theme-color" content="#0c0d0f" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230d0f12'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23f5be70'/%3E%3Cpath d='M10.5 21.5a7.8 7.8 0 0 1 0-11M21.5 10.5a7.8 7.8 0 0 1 0 11M6.5 25a13.4 13.4 0 0 1 0-18M25.5 7a13.4 13.4 0 0 1 0 18' stroke='%23e69d45' stroke-width='2' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient-backdrop" aria-hidden="true"></div>
+  <div class="film-grain" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Top masthead / station header -->
+    <header class="masthead">
+      <div class="brand">
+        <div class="brand-callsign">
+          <span class="callsign-mark">KNYE</span>
+          <span class="callsign-divider">/</span>
+          <span class="callsign-freq" id="headerFreq">640 AM</span>
+        </div>
+        <div class="brand-meta">
+          <h1 class="site-title">High Desert Open Lines Radio</h1>
+          <p class="site-subtitle">Streaming strictly Art Bell Open Lines &amp; Ghost to Ghost AM from archive.org</p>
+        </div>
+      </div>
+
+      <div class="masthead-actions">
+        <div class="live-clock" title="Station broadcast clock (UTC)">
+          <span class="clock-label">UTC</span>
+          <span id="utcClock" class="clock-value">--:--:--</span>
+        </div>
+        <button id="syncBtn" class="btn-subtle" type="button" title="Query archive.org for newly archived Open Lines &amp; Ghost to Ghost shows">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+            <polyline points="21 3 21 9 15 9" />
+          </svg>
+          <span id="syncBtnLabel">Sync Archive</span>
+        </button>
+        <button id="auditBtn" class="btn-subtle" type="button" title="Inspect strict Open Lines &amp; Ghost to Ghost filter policy">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <polyline points="9 12 11 14 15 10" />
+          </svg>
+          <span>Filter Rules</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Primary Radio Receiver Console -->
+    <main class="main-layout">
+      <section class="receiver" aria-label="AM Radio Tuner and Broadcast Player">
+        <!-- Recessed VFD / Phosphor Display Window -->
+        <div class="receiver-face">
+          <div class="display-top-row">
+            <div class="status-cluster">
+              <span class="signal-lamp" id="signalLamp" data-state="standby"></span>
+              <span class="status-text" id="statusText">STANDBY · READY TO TUNE</span>
+            </div>
+            <div class="mode-badges">
+              <span class="mode-tag" id="modeBadge">LIVE ROTATION</span>
+              <span class="category-label" id="categoryLabel">OPEN LINES</span>
+            </div>
+          </div>
+
+          <div class="now-playing-grid">
+            <div class="now-playing-info">
+              <div class="air-date-row">
+                <span id="showDate" class="mono-meta">----.--.--</span>
+                <span class="meta-sep">·</span>
+                <span id="showEra" class="mono-meta">Coast to Coast AM</span>
+                <span class="meta-sep">·</span>
+                <a id="archiveLink" class="archive-link" href="https://archive.org" target="_blank" rel="noopener noreferrer">
+                  archive.org ↗
+                </a>
+              </div>
+              <h2 id="showTitle" class="show-title">Loading verified broadcasts…</h2>
+              <div class="tags-row" id="showTags"></div>
+            </div>
+
+            <!-- Live Canvas Oscilloscope & VU Signal Meter -->
+            <div class="scope-panel" aria-label="Audio waveform oscilloscope">
+              <div class="scope-header">
+                <span id="scopeModeLabel">RF / AUDIO SCOPE</span>
+                <span id="vuReadout" class="mono-tiny">STANDBY</span>
+              </div>
+              <canvas id="scopeCanvas" width="420" height="96"></canvas>
+              <div class="vu-bar-wrap" aria-hidden="true">
+                <span class="vu-label">VU</span>
+                <div class="vu-track">
+                  <div class="vu-fill" id="vuFill"></div>
+                </div>
+                <span class="vu-label">S9+</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Analog AM Frequency Dial -->
+          <div class="tuner-dial" aria-label="AM frequency dial">
+            <div class="dial-scale" id="dialScale">
+              <div class="dial-ticks" id="dialTicks"></div>
+              <div class="dial-markers" id="dialMarkers"></div>
+              <div class="dial-needle" id="dialNeedle">
+                <span class="needle-glow"></span>
+              </div>
+            </div>
+            <div class="dial-footer" id="dialFooter"></div>
+          </div>
+
+          <!-- Broadcast Timeline / Scrubber -->
+          <div class="timeline">
+            <span id="elapsedTime" class="time-code">00:00:00</span>
+            <div class="scrubber-wrap">
+              <input id="seekSlider" class="scrubber" type="range" min="0" max="1000" value="0" aria-label="Broadcast timeline position" />
+              <div class="scrubber-fill" id="scrubberFill"></div>
+            </div>
+            <span id="durationTime" class="time-code">00:00:00</span>
+          </div>
+          <div class="timeline-sub">
+            <span id="remainingTime" class="mono-tiny"></span>
+            <span id="streamNotice" class="stream-notice" role="status" aria-live="polite"></span>
+            <span id="liveOffsetHint" class="mono-tiny"></span>
+          </div>
+        </div>
+
+        <!-- Tactile Control Deck -->
+        <div class="control-deck">
+          <div class="transport-group">
+            <button id="prevBtn" class="btn-control" type="button" title="Previous show" aria-label="Previous show">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+            </button>
+            <button id="back30Btn" class="btn-control btn-step" type="button" title="Back 30 seconds (Left Arrow)" aria-label="Rewind 30 seconds">
+              -30s
+            </button>
+            <button id="playBtn" class="btn-play" type="button" aria-label="Tune in and play radio stream">
+              <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+              <svg id="pauseIcon" viewBox="0 0 24 24" fill="currentColor" hidden><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+              <span id="playBtnLabel">TUNE IN</span>
+            </button>
+            <button id="fwd30Btn" class="btn-control btn-step" type="button" title="Forward 30 seconds (Right Arrow)" aria-label="Forward 30 seconds">
+              +30s
+            </button>
+            <button id="nextBtn" class="btn-control" type="button" title="Next show (N)" aria-label="Next show">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+            </button>
+            <button id="liveBtn" class="btn-live" type="button" title="Re-sync to the 24/7 live station clock (L)">
+              SYNC LIVE
+            </button>
+            <button id="randomBtn" class="btn-control btn-step" type="button" title="Tune to a random verified broadcast" aria-label="Random show">
+              SHUFFLE
+            </button>
+          </div>
+
+          <div class="utility-group">
+            <div class="volume-control">
+              <button id="muteBtn" class="btn-icon-only" type="button" title="Mute / Unmute (M)" aria-label="Toggle mute">
+                <svg id="volHighIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                <svg id="volMuteIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" hidden><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+              </button>
+              <input id="volumeSlider" type="range" min="0" max="1" step="0.01" value="0.85" aria-label="Volume" />
+            </div>
+
+            <label class="compact-select" title="Playback speed">
+              <span>SPD</span>
+              <select id="speedSelect" aria-label="Playback speed">
+                <option value="0.85">0.85×</option>
+                <option value="1" selected>1.0×</option>
+                <option value="1.15">1.15×</option>
+                <option value="1.25">1.25×</option>
+                <option value="1.5">1.5×</option>
+              </select>
+            </label>
+
+            <label class="compact-select" title="Sleep timer">
+              <span>SLP</span>
+              <select id="sleepSelect" aria-label="Sleep timer">
+                <option value="0" selected>Off</option>
+                <option value="15">15m</option>
+                <option value="30">30m</option>
+                <option value="60">60m</option>
+                <option value="90">90m</option>
+                <option value="end">End</option>
+              </select>
+            </label>
+
+            <button id="amToneBtn" class="btn-toggle" type="button" aria-pressed="false" title="Apply gentle warm AM radio voice filter">
+              AM EQ
+            </button>
+            <button id="sfxBtn" class="btn-toggle is-active" type="button" aria-pressed="true" title="Toggle analog static hiss on channel change">
+              STATIC
+            </button>
+          </div>
+        </div>
+
+        <!-- Station Channels (Preset Pushbuttons) -->
+        <nav class="channel-strip" aria-label="Radio channels">
+          <button class="channel-btn is-active" type="button" data-channel="all">
+            <span class="ch-freq">640</span>
+            <span class="ch-info">
+              <strong>All Shows</strong>
+              <small id="countAll">Open Lines + Ghost to Ghost</small>
+            </span>
+          </button>
+          <button class="channel-btn" type="button" data-channel="open-lines">
+            <span class="ch-freq">720</span>
+            <span class="ch-info">
+              <strong>Open Lines</strong>
+              <small id="countOpenLines">Call-in nights only</small>
+            </span>
+          </button>
+          <button class="channel-btn" type="button" data-channel="ghost-to-ghost">
+            <span class="ch-freq">1031</span>
+            <span class="ch-info">
+              <strong>Ghost to Ghost</strong>
+              <small id="countGhost">Halloween &amp; ghost specials</small>
+            </span>
+          </button>
+          <button class="channel-btn" type="button" data-channel="classic">
+            <span class="ch-freq">840</span>
+            <span class="ch-info">
+              <strong>Classic ’93–’99</strong>
+              <small id="countClassic">Golden era Coast to Coast</small>
+            </span>
+          </button>
+          <button class="channel-btn" type="button" data-channel="mitd">
+            <span class="ch-freq">910</span>
+            <span class="ch-info">
+              <strong>Midnight Desert</strong>
+              <small id="countMitd">2015–2016 broadcasts</small>
+            </span>
+          </button>
+        </nav>
+
+        <!-- Up Next Bar -->
+        <div class="up-next-strip">
+          <div class="up-next-label">UP NEXT</div>
+          <div class="up-next-body">
+            <span id="upNextDate" class="mono-meta">----.--.--</span>
+            <span id="upNextTitle" class="up-next-title">—</span>
+          </div>
+          <div class="up-next-meta">
+            <span id="upNextTime" class="mono-tiny"></span>
+            <button id="playUpNextBtn" class="btn-inline" type="button">Play now</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Broadcast Catalog & Queue Sidebar -->
+      <aside class="library-panel" aria-label="Verified Broadcast Archive">
+        <div class="library-header">
+          <div class="library-title-row">
+            <h2>Verified Archive</h2>
+            <span id="catalogSummary" class="mono-tiny">— shows · — hrs</span>
+          </div>
+          <div class="library-controls">
+            <div class="search-wrap">
+              <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              <input id="searchInput" type="search" placeholder="Search title, year, topic… (/)" aria-label="Search verified broadcasts" />
+            </div>
+            <div class="filter-tabs" role="tablist" aria-label="Library filter">
+              <button class="filter-tab is-active" type="button" data-filter="all" role="tab" aria-selected="true">All</button>
+              <button class="filter-tab" type="button" data-filter="open-lines" role="tab" aria-selected="false">Open Lines</button>
+              <button class="filter-tab" type="button" data-filter="ghost-to-ghost" role="tab" aria-selected="false">Ghost to Ghost</button>
+              <button class="filter-tab" type="button" data-filter="saved" role="tab" aria-selected="false">Saved</button>
+            </div>
+          </div>
+        </div>
+
+        <ul id="showList" class="show-list" role="list"></ul>
+      </aside>
+    </main>
+
+    <footer class="footer-note">
+      <span>Audio streams directly from public collections on <a href="https://archive.org" target="_blank" rel="noopener noreferrer">archive.org</a>.</span>
+      <span class="footer-shortcuts">Shortcuts: <kbd>Space</kbd> Play · <kbd>←/→</kbd> ±30s · <kbd>N</kbd> Next · <kbd>L</kbd> Sync Live · <kbd>M</kbd> Mute · <kbd>/</kbd> Search</span>
+    </footer>
+  </div>
+
+  <!-- Strict Filter Audit Modal -->
+  <dialog id="auditDialog" class="audit-dialog" aria-labelledby="auditTitle">
+    <div class="dialog-inner">
+      <div class="dialog-header">
+        <div>
+          <p class="mono-tiny">STRICT PROGRAMMING POLICY</p>
+          <h2 id="auditTitle">Open Lines &amp; Ghost to Ghost Only</h2>
+        </div>
+        <button id="closeAuditBtn" class="btn-icon-only" type="button" aria-label="Close filter rules dialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="dialog-body">
+        <p class="dialog-lead">Every show in the rotation passes automated inclusion and exclusion checks before it can air. Guest-interview shows, partial clips, and news specials are automatically blocked.</p>
+        <div class="policy-grid">
+          <div class="policy-box">
+            <h3>Allowed on Air</h3>
+            <ul>
+              <li>Full-length <strong>Open Lines</strong> broadcasts (40 min+)</li>
+              <li>All annual <strong>Ghost to Ghost AM</strong> Halloween shows &amp; ghost specials</li>
+              <li>Coast to Coast AM, Dark Matter &amp; Midnight in the Desert</li>
+              <li>Verified MP3s ≥ 10 MB hosted on <code>archive.org</code></li>
+            </ul>
+          </div>
+          <div class="policy-box">
+            <h3>Automatically Blocked</h3>
+            <ul>
+              <li>Guest-interview &amp; hybrid guest episodes (e.g. Hoagland, Howe, Dames, Davenport)</li>
+              <li>Partials, hour-1 excerpts &amp; truncated broadcasts</li>
+              <li>Non-paranormal news/tragedy specials &amp; farewell shows</li>
+              <li>Duplicate air-date uploads across mirror collections</li>
+            </ul>
+          </div>
+        </div>
+        <div class="audit-stats-row" id="auditStatsRow"></div>
+        <div class="excluded-list-wrap">
+          <h3>Sample Blocked Files (<span id="excludedCountLabel">0</span> total rejected)</h3>
+          <ul id="excludedList" class="excluded-list"></ul>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Hidden audio element -->
+  <audio id="radioAudio" preload="metadata"></audio>
+
+  <script src="catalog.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
